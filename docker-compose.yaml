@@ -1,0 +1,77 @@
+version: "3.9"
+
+services:
+  content-api:
+    build: ./content-api
+    container_name: smart-savings-content
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - nlp-go
+    restart: always
+    networks:
+      - smartnet
+
+  nlp-go:
+    build: ./nlp-api/go-service
+    container_name: nlp-go
+    ports:
+      - "8091:8091"
+    environment:
+      - ML_API_URL=http://nlp-ai:8090
+      - NLP_GO_PORT=8091
+    depends_on:
+      - nlp-ai
+    restart: always
+    networks:
+      - smartnet
+
+  nlp-ai:
+    build: ./nlp-api/ai-core
+    container_name: nlp-ai
+    ports:
+      - "8090:8090"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    depends_on:
+      - ollama
+    restart: always
+    networks:
+      - smartnet
+
+  ollama:
+    image: ollama/ollama
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: always
+    networks:
+      - smartnet
+
+
+  db:
+    image: postgres:15
+    container_name: smart-savings-db
+    env_file:
+      - .env
+    volumes:
+      - ./content-api/volumes/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: always
+    networks:
+      - smartnet
+
+volumes:
+  pgdata:
+  ollama_models:
+
+networks:
+  smartnet:
+    driver: bridge

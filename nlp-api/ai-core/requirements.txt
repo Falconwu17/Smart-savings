@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pydantic
+torch
+transformers
+sentence-transformers
+numpy
+scikit-learn
+PyMuPDF
+python-multipart
+requests
+
