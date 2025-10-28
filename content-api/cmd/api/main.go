@@ -12,8 +12,9 @@ func main() {
 	db.InitDB()
 	r := chi.NewRouter()
 	contentapi.SetupRoutes(r)
-	fmt.Println("Server started at http://localhost:8080")
+	contentapi.RegisterRoutes(r)
+	fmt.Println("🚀 Smart-Savings API запущен на http://localhost:8080")
 	if err := http.ListenAndServe(":8080", r); err != nil {
-		fmt.Println("Server error:", err)
+		fmt.Println("❌ Ошибка сервера:", err)
 	}
 }

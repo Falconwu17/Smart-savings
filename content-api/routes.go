@@ -31,3 +31,15 @@ func SetupRoutes(r *chi.Mux) {
 	})
 
 }
+
+func RegisterRoutes(r chi.Router) {
+	r.Route("/api", func(api chi.Router) {
+		handlers.RegisterMenuRoutes(api)
+		handlers.RegisterUploadRoutes(api)
+		handlers.RegisterAnalysisRoutes(api)
+		handlers.RegisterGoalRoutes(api)
+		handlers.RegisterTransactionRoutes(api)
+		handlers.RegisterPaymentRoutes(api)
+		handlers.RegisterExpenseRoutes(api)
+	})
+}

@@ -13,7 +13,7 @@ func PredictHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var payload map[string]any
+	var payload client.PredictRequest
 	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return
@@ -39,5 +39,4 @@ func PredictHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Internal encoding error", http.StatusInternalServerError)
 		return
 	}
-
 }

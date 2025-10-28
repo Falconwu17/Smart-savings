@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 from collections import defaultdict
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Union
 
 
 def _parse_date(s: str) -> datetime:
@@ -11,10 +11,10 @@ def _parse_date(s: str) -> datetime:
 
 
 def analyze_user_data(user_data: Dict[str, Any]) -> Dict[str, Any]:
-    """Анализ последних 28 дней: доход, расходы, процент сбережений."""
+    """Анализ финансов: доход, расходы, процент сбережений, цель (goal)."""
     income: float = float(user_data.get("income", 0) or 0)
     transactions: List[Dict[str, Any]] = list(user_data.get("transactions", []))
-    goal = dict(user_data.get("goal", {}) or {})
+    goal_data: Union[str, Dict[str, Any]] = user_data.get("goal", "")
 
     cutoff = datetime.now() - timedelta(days=28)
     by_category = defaultdict(float)
@@ -46,10 +46,20 @@ def analyze_user_data(user_data: Dict[str, Any]) -> Dict[str, Any]:
         weekly_pct = 0.10
     weekly_suggestion = round(disposable * weekly_pct / 4.0, 2) if disposable > 0 else 0.0
 
-    target = float(goal.get("target", 0) or 0)
-    current = float(goal.get("current", 0) or 0)
-    remaining = max(target - current, 0)
-    weeks_to_goal = round(remaining / weekly_suggestion, 1) if weekly_suggestion > 0 else None
+    goal_title = ""
+    target = 0.0
+    current = 0.0
+    remaining = 0.0
+    weeks_to_goal = None
+
+    if isinstance(goal_data, dict):
+        goal_title = goal_data.get("title") or ""
+        target = float(goal_data.get("target", 0) or 0)
+        current = float(goal_data.get("current", 0) or 0)
+        remaining = max(target - current, 0)
+        weeks_to_goal = round(remaining / weekly_suggestion, 1) if weekly_suggestion > 0 else None
+    elif isinstance(goal_data, str):
+        goal_title = goal_data
 
     categories = sorted(
         [{"category": k, "spent": round(v, 2)} for k, v in by_category.items()],
@@ -63,7 +73,12 @@ def analyze_user_data(user_data: Dict[str, Any]) -> Dict[str, Any]:
         "spent": round(spent, 2),
         "saving_rate": saving_rate,
         "weekly_suggestion": weekly_suggestion,
-        "goal": {"title": goal.get("title"), "target": target, "current": current, "remaining": remaining},
+        "goal": {
+            "title": goal_title,
+            "target": target,
+            "current": current,
+            "remaining": remaining,
+        },
         "weeks_to_goal": weeks_to_goal,
         "top_categories": categories[:5],
         "status": status,

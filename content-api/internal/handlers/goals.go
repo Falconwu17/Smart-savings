@@ -10,8 +10,22 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
+func RegisterGoalRoutes(r chi.Router) {
+	r.Route("/goals", func(r chi.Router) {
+		r.Get("/", GetGoalsByUser)
+		r.Post("/", CreateGoal)
+		r.Put("/{id}", UpdateGoalAmount)
+		r.Delete("/{id}", DeleteGoal)
+	})
+}
+
 func GetGoalsByUser(w http.ResponseWriter, r *http.Request) {
-	userID, _ := strconv.Atoi(r.URL.Query().Get("user_id"))
+	userIDStr := r.URL.Query().Get("user_id")
+	if userIDStr == "" {
+		userIDStr = "1" // дефолт для теста
+	}
+	userID, _ := strconv.Atoi(userIDStr)
+
 	goals, err := repo.GetGoalsByUser(userID)
 	if err != nil {
 		http.Error(w, err.Error(), 500)

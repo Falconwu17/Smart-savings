@@ -12,11 +12,18 @@ import (
 )
 
 type PredictResponse struct {
+	Goal     map[string]any `json:"goal,omitempty"`
 	Analysis map[string]any `json:"analysis"`
 	Advice   string         `json:"advice"`
 }
 
-func SendToML(data any) (*PredictResponse, error) {
+type PredictRequest struct {
+	Income float64        `json:"income"`
+	Spent  float64        `json:"spent"`
+	Goal   map[string]any `json:"goal,omitempty"`
+}
+
+func SendToML(data PredictRequest) (*PredictResponse, error) {
 	mlURL := os.Getenv("ML_API_URL")
 	if mlURL == "" {
 		return nil, errors.New("ML_API_URL not set")
@@ -54,7 +61,7 @@ func SendToML(data any) (*PredictResponse, error) {
 	bodyBytes, _ := io.ReadAll(resp.Body)
 	var result PredictResponse
 	if err := json.Unmarshal(bodyBytes, &result); err != nil {
-		fmt.Printf("⚠️ JSON decode failed: %v\nRaw body:\n%s\n", err, string(bodyBytes))
+		fmt.Printf(" JSON decode failed: %v\nRaw body:\n%s\n", err, string(bodyBytes))
 		return nil, fmt.Errorf("json decode error: %v", err)
 	}
 
